@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.2
+
+Improvements:
+- Some apps sent multiple WoL request in a row. WOL forward now filters consecutive WOL requests for the same target MAC withing a second time frame.
+
 ## v1.3.1
 
 Improvements:

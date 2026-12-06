@@ -80,6 +80,8 @@ class WoLPacketListener:
                     dict[k] = v.replace('-',':').upper()
         self.mac_list = mac_list or []
         self.mac_filtering = mac_filtering
+        # filter multiple WOL request for same target
+        self.last_wol_request = {'mac': '', 'time': 0.0}
         # Packet statistics (thread-safe counters)
         self.packets_accepted = 0
         self.packets_rejected = 0
@@ -205,6 +207,13 @@ class WoLPacketListener:
                                               "dns_healthy": self.dns_healthy})
             return
         mac_address = result.get('mac','Unknown')
+        
+        # filter consecutive WOL requests forthe same target MAC withing a second
+        if mac_address == self.last_wol_request['mac'] and time.time() - self.last_wol_request['time'] < 1.0:
+          logger.info("Filtered consecutive WoL packet for Target %s received from %s", mac_address, source_name)
+          return
+        self.last_wol_request['mac'] = mac_address
+        self.last_wol_request['time'] = time.time()
         
         mac_name = mac_address # default if not in list
         if self.mac_list:
